@@ -10,5 +10,6 @@ namespace Productos.Models
         public int RubroId {get; set;}
         public decimal PrecioCosto {get; set;}
         public bool Eliminado {get; set;} = false;
+        public virtual Rubro? Rubro {get; set;}
     }
 }

@@ -8,5 +8,7 @@ namespace Productos.Models
         public int RubroId {get; set;}
         public string Nombre {get; set;}
         public bool Eliminado {get; set;} = false;
+
+        public virtual ICollection<Material>? Materiales {get;set;}
     }
 }

@@ -245,6 +245,8 @@ namespace Productos.Migrations
 
                     b.HasKey("MaterialId");
 
+                    b.HasIndex("RubroId");
+
                     b.ToTable("Materiales");
                 });
 
@@ -337,6 +339,22 @@ namespace Productos.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Productos.Models.Material", b =>
+                {
+                    b.HasOne("Productos.Models.Rubro", "Rubro")
+                        .WithMany("Materiales")
+                        .HasForeignKey("RubroId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Rubro");
+                });
+
+            modelBuilder.Entity("Productos.Models.Rubro", b =>
+                {
+                    b.Navigation("Materiales");
                 });
 #pragma warning restore 612, 618
         }

@@ -21,8 +21,10 @@
     <table class="table mb-0 text-nowrap ">
       <thead class="table-light border-light">
         <tr>
-          <th scope="col">Material</th>
           <th scope="col">Descripcion</th>
+          <th scope="col">Rubro</th>
+          <th scope="col">Precio costo</th>
+          <th scope="col"></th>
           <th scope="col"></th>
           
         </tr>
@@ -55,33 +57,39 @@
               <div class="card-body p-4">
                 <form id="addProductForm">
 
-                  <input type="" id="localidadId" value="0" />
+                  <input type="" id="materialId" value="0" />
 
                   <div class="row">
                     <div class="col-md-8 mb-3">
-                      <label for="nombreLocalidad" class="form-label">Descriocion</label>
-                      <input type="text" class="form-control mayuscula" id="nombreLocalidad"
-                        placeholder="Ingrese el nombre de la localidad">
-                      <span id="errorNombreLocalidad" class="errorCampoVacio"></span>
+                      <label for="descripcion" class="form-label">Descripcion</label>
+                      <input type="text" class="form-control mayuscula" id="descripcion"
+                        placeholder="Descripcion material">
+                      <span id="errorDescripcion" class="errorCampoVacio"></span>
                     </div>
 
-                    <div class="col-md-4 mb-3">
-                      <label for="cpLocalidad" class="form-label">Codigo postal</label>
-                      <input type="text" class="form-control mayuscula" id="cpLocalidad"
-                        placeholder="Ingrese el codigo postal">
-                      <span id="errorCP" class="errorCampoVacio"></span>
-                    </div>
+                    <div class=" col-md-4 mb-3">
+                    <label for="precioCosto" class="form-label">Precio costo</label>
+                    <input type="number" class="form-control mayuscula" id="precioCosto"
+                        placeholder="Precio Costo">
+                    <span id="errorPrecioCosto" class="errorCampoVacio"></span>
+                  </div>
+
+                    
                     
                   </div>
 
+                  <div class="col-md-4 mb-3">
+                      <label for="selectRubro" class="form-label">Rubro</label>
+                      <select class="form-select" id="selectRubro">
+                        <option value="" >-- Seleccione el rubro --</option>
+                      </select>
+                      <span id="errorRubro" class="errorCampoVacio"></span>
+                    </div>
+
                   
-                  <div class="mb-3">
-                    <label for="selectProvincias" class="form-label">Provincia</label>
-                    <select class="form-select" id="selectProvincias">
-                      <option value="" >-- Seleccione la provincia --</option>
-                    </select>
-                    <span id="errorSeleccionProvincia" class="errorCampoVacio"></span>
-                  </div>
+
+                  
+                  
 
 
 
@@ -97,10 +105,10 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Cancelar</button>
-        <button type="button" class="btn btn-primary" onclick="CargarEditarLocalidad()">Guardar</button>
+        <button type="button" class="btn btn-primary" onclick="CargarEditarMateriales()">Guardar</button>
       </div>
     </div>
   </div>
 </div>
 
-<script src="/js/localidades.js"></script>
+<script src="/js/materiales.js"></script>
