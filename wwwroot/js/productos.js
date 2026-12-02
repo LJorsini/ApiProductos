@@ -288,6 +288,79 @@ async function AbrirModalComposicion(productoId)
     }
 }
 
+async function AgregarMaterial()
+{
+    document.getElementById("errorMaterial").innerHTML = "";
+    document.getElementById("errorCantidad").innerHTML = "";
+
+    let productoId = document.getElementById("productoIdComposicion").value;
+    let materialId = document.getElementById("selectMaterial").value;
+    let cantidad = document.getElementById("cantidad").value;
+
+    var campovacio = true;
+
+    if(!materialId)
+    {
+        document.getElementById("errorMaterial").innerHTML = "Selecciones el material";
+        campovacio = false
+    }
+
+    if(!cantidad)
+    {
+        document.getElementById("errorCantidad").innerHTML = "Seleccione la cantidad";
+        campovacio = false
+    }
+
+    if(campovacio == false)
+    {
+        return
+    }
+
+    const pruducto =  {
+        ProductoId: productoId,
+        MaterialId: materialId,
+        Cantidad: cantidad,
+    }
+
+    console.log(pruducto)
+
+    const result = await Swal.fire({
+                   title: "¿Desea agregar el material?",
+                   showCancelButton: true,
+                   confirmButtonText: "AGREGAR",
+        });
+
+    if(!result.isConfirmed)
+    {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${linkApi}/composicion/${productoId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify(pruducto),
+
+        })
+
+        if (!respuesta.ok) {
+        const dataError = await respuesta.json();
+        console.log(dataError);
+        Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: dataError.mensaje || "Error al cargar el material",
+        });
+            return;
+        }
+
+
+        
+    } catch (error) {
+        
+    }
+}
+
 function LimpiarModal ()
 {
     document.getElementById("productoId").value = 0;
@@ -295,9 +368,21 @@ function LimpiarModal ()
     
     
 }
+
+function LimpiarModalComposicion ()
+{
+    document.getElementById("productoIdComposicion").value = 0;
+    document.getElementById("selectMaterial").value = "";
+    document.getElementById("cantidad").value = 0;
+}
 //Limpiar modal
 document.getElementById("modalProducto").addEventListener("hidden.bs.modal", function () {
     LimpiarModal();
+});
+
+//Limpiar modal composicion
+document.getElementById("modalComposicion").addEventListener("hidden.bs.modal", function () {
+    LimpiarModalComposicion();
 });
 
 //Hacer todos los imput en mayuscula

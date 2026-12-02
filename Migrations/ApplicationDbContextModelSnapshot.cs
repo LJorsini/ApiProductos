@@ -240,14 +240,48 @@ namespace Productos.Migrations
                     b.Property<decimal>("PrecioCosto")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("ProductoId")
+                        .HasColumnType("int");
+
                     b.Property<int>("RubroId")
                         .HasColumnType("int");
 
                     b.HasKey("MaterialId");
 
+                    b.HasIndex("ProductoId");
+
                     b.HasIndex("RubroId");
 
                     b.ToTable("Materiales");
+                });
+
+            modelBuilder.Entity("Productos.Models.MaterialProducto", b =>
+                {
+                    b.Property<int>("MaterialProductoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaterialProductoId"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaterialId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioCostoUnitario")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MaterialProductoId");
+
+                    b.HasIndex("MaterialId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("MaterialesProductos");
                 });
 
             modelBuilder.Entity("Productos.Models.Producto", b =>
@@ -257,6 +291,9 @@ namespace Productos.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductoId"));
+
+                    b.Property<decimal>("CostoTotal")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Descripcion")
                         .IsRequired()
@@ -343,6 +380,10 @@ namespace Productos.Migrations
 
             modelBuilder.Entity("Productos.Models.Material", b =>
                 {
+                    b.HasOne("Productos.Models.Producto", null)
+                        .WithMany("Materiales")
+                        .HasForeignKey("ProductoId");
+
                     b.HasOne("Productos.Models.Rubro", "Rubro")
                         .WithMany("Materiales")
                         .HasForeignKey("RubroId")
@@ -350,6 +391,30 @@ namespace Productos.Migrations
                         .IsRequired();
 
                     b.Navigation("Rubro");
+                });
+
+            modelBuilder.Entity("Productos.Models.MaterialProducto", b =>
+                {
+                    b.HasOne("Productos.Models.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Productos.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
+
+                    b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("Productos.Models.Producto", b =>
+                {
+                    b.Navigation("Materiales");
                 });
 
             modelBuilder.Entity("Productos.Models.Rubro", b =>

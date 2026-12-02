@@ -106,15 +106,15 @@
                     </div>
 
                     <div class=" col-md-4 mb-3">
-                      <label for="precioCosto" class="form-label">Precio costo</label>
-                        <input type="number" class="form-control mayuscula" id="precioCosto"
-                        placeholder="Precio Costo">
-                        <span id="errorPrecioCosto" class="errorCampoVacio"></span>
+                      <label for="cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control mayuscula" id="cantidad"
+                        placeholder="Cantidad">
+                        <span id="errorCantidad" class="errorCampoVacio"></span>
                     </div>
 
                     <div class=" col-md-4 mb-3">
-                      <label for="precioCosto" class="form-label">Agregar</label>
-                        <button class="btn btn-primary" onclick="AbrirModalEditar()">Editar</button>
+                      <label class="">Agregar</label>
+                        <button class="btn btn-primary" onclick="AgregarMaterial()">Agregar Material</button>
                     </div>
 
                     
@@ -122,6 +122,26 @@
                   </div>              
                   </div>
                 </form>
+
+                <h4>Composicion producto</h4>
+                <!-- Tabla -->
+                  <div class="card table-responsive">
+                    <table class="table mb-0 text-nowrap ">
+                      <thead class="table-light border-light">
+                        <tr>
+                          <th scope="col">Material</th>
+                          <th scope="col">Cantidad</th>
+                          <th scope="col">Precio costo unitario</th>
+                          <th scope="col">Subtotal</th>
+                          
+                          
+                        </tr>
+                      </thead>
+                      <tbody id="tbodyComposicion">
+
+                      </tbody>
+                    </table>
+  </div>
               </div>
             </div>
 
@@ -131,8 +151,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Cancelar</button>
-        <button type="button" class="btn btn-primary" onclick="CargarEditarProductos()">Guardar</button>
+        <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Producto Listo</button>
+        <!-- <button type="button" class="btn btn-primary" onclick="CargarEditarProductos()">Guardar</button> -->
       </div>
     </div>
   </div>
