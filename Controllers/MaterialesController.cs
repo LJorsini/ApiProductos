@@ -25,7 +25,7 @@ public class MaterialesController : Controller
 
         var materiales = await _context.Materiales
                                .Include(r => r.Rubro)
-                               .OrderByDescending(m => m.Descripcion)
+                               .OrderBy(m => m.Descripcion)
                                .ToListAsync();
 
         foreach (var material in materiales)

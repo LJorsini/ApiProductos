@@ -107,7 +107,7 @@ async function TraerMateriales()
     }
 }
 
-function CargarEditarMateriales() {
+/* function CargarEditarMateriales() {
 
 
     
@@ -121,7 +121,22 @@ if(id == 0)
 {
     EditarMaterial(id);
 }
+} */
+function CargarEditarMateriales() 
+{
+   
+    let id = document.getElementById("materialId").value;
+    console.log(id)
+
+    if(id == 0)
+    {
+        CargarMaterial();
+    } else 
+{
+    EditarMaterial(id);
+    }
 }
+
 
 async function CargarMaterial()
 {
@@ -196,9 +211,9 @@ async function CargarMaterial()
         icon: "error",
         title: "Oops...",
         text: dataError.mensaje || "Error al cargar el material",
-    });
-    return;
-}
+        });
+            return;
+        }
 
         await Swal.fire("!Material Creado!", "", "success")
 

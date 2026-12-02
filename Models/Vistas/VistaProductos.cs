@@ -1,0 +1,9 @@
+namespace Productos.Models
+{
+    public class VistaProductos
+    {
+        public int ProductoId {get; set;}
+        public string Descripcion {get; set;}
+        public bool Eliminado {get; set;} = false;
+    }
+}
