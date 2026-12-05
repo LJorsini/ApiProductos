@@ -60,6 +60,8 @@ async function TraerProductos ()
     }
 }
 
+
+
 function CargarEditarProductos() 
 {
    
@@ -282,6 +284,9 @@ async function AbrirModalComposicion(productoId)
         });
 
         selectMaterial.innerHTML = opciones;
+
+        TraerTablaComposicion(productoId);
+
     } catch (error) {
         Swal.fire("Error", "No se pudo obtener los materiales", "error");
         console.error(error);
@@ -290,6 +295,8 @@ async function AbrirModalComposicion(productoId)
 
 async function AgregarMaterial()
 {
+
+    
     document.getElementById("errorMaterial").innerHTML = "";
     document.getElementById("errorCantidad").innerHTML = "";
 
@@ -316,13 +323,13 @@ async function AgregarMaterial()
         return
     }
 
-    const pruducto =  {
-        ProductoId: productoId,
+    const composicionPruducto =  {
+        /* ProductoId: productoId, */
         MaterialId: materialId,
         Cantidad: cantidad,
     }
 
-    console.log(pruducto)
+    /* console.log(composicionPruducto) */
 
     const result = await Swal.fire({
                    title: "¿Desea agregar el material?",
@@ -339,27 +346,142 @@ async function AgregarMaterial()
         const respuesta = await fetch(`${linkApi}/composicion/${productoId}`, {
             method: "POST",
             headers: { "Content-Type": "application/json"},
-            body: JSON.stringify(pruducto),
+            body: JSON.stringify(composicionPruducto),
 
         })
 
-        if (!respuesta.ok) {
-        const dataError = await respuesta.json();
-        console.log(dataError);
-        Swal.fire({
-        icon: "error",
-        title: "Oops...",
-        text: dataError.mensaje || "Error al cargar el material",
-        });
-            return;
-        }
+        if(!respuesta.ok)
+        {
+        const mensaje = await respuesta.text();
+            Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: mensaje || "Error al cargar el material",
+            });
+            console.log(mensaje)
+        return;
+        };
+
+        /* var composicion = await respuesta.json() */
+
+        LimpiarCamposModalComposicion();
+
+        TraerTablaComposicion(productoId);
 
 
         
     } catch (error) {
-        
+        console.error(error);
     }
 }
+
+async function TraerTablaComposicion(productoId)
+{
+
+    console.log(productoId)
+    try {
+        const respuesta = await fetch(`${linkApi}/composicion/${productoId}`, {
+            method: "GET",
+            headers:{ "Content-Type": "application/json"},
+        });
+
+        if(!respuesta.ok)
+        {
+        const mensaje = await respuesta.text();
+            Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: mensaje || "Error al traer el listado",
+            });
+            console.log(mensaje)
+        return;
+        };
+
+        const listado = await respuesta.json();
+        console.log("LISTADO", listado);
+
+        const tituloProducto = document.getElementById("tituloModalComposicion");
+        tituloProducto.innerHTML = "";
+
+        tituloProducto.innerHTML =  `Composicion - ${listado.nombreProducto} `      
+
+        const tbodyComposicion = document.getElementById("tbodyComposicion");
+        tbodyComposicion.innerHTML = "";
+
+        listado.materiales.forEach(item => {
+            const tr = document.createElement("tr");
+            tr.innerHTML =  `
+
+                <td>${item.nombreMaterial}</td>
+                <td>${item.cantidad}</td>
+                <td>${item.precioCostoUnitario}</td>
+                <td>${item.subtotal}</td>
+                <td>
+                    <button class="btn btn-primary" onclick="EliminarMaterial(${item.materialProducto}, ${productoId})">Eliminar</button>   
+                </td>
+
+            `
+
+            tbodyComposicion.appendChild(tr);
+        });
+
+
+
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function EliminarMaterial(materialProductoId, productoId) {
+    
+    
+    const result = await Swal.fire({
+                   title: `¿Desea eliminar el material ${materialProductoId}?`,
+                   showCancelButton: true,
+                   confirmButtonText: "ELIMINAR",
+        });
+
+    if(!result.isConfirmed)
+    {
+        return;
+    }
+
+
+    try {
+        const respuesta = await fetch(`${linkApi}/composicion/${materialProductoId}`, {
+            method: "DELETE",
+            headers:{ "Content-Type": "application/json"},
+            
+        });
+
+        /* console.log(materialProductoId) */
+
+        if(!respuesta.ok)
+        {
+        const mensaje = await respuesta.text();
+            Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: mensaje || "No se pudo eliminar el material con id",
+            });
+            console.log(mensaje)
+        return;
+        };
+
+
+
+        await Swal.fire("!Material eliminado!", "", "success")
+
+        TraerTablaComposicion(productoId);
+
+    } catch (error) {
+        
+    }
+
+}
+
+
 
 function LimpiarModal ()
 {
@@ -367,6 +489,12 @@ function LimpiarModal ()
     document.getElementById("descripcion").value = "";
     
     
+}
+
+function LimpiarCamposModalComposicion()
+{
+    document.getElementById("selectMaterial").value = "";
+    document.getElementById("cantidad").value = 0;
 }
 
 function LimpiarModalComposicion ()

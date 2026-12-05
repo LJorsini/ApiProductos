@@ -10,6 +10,7 @@ namespace Productos.Models
         public int ProductoId {get; set;}
         public int Cantidad {get;set;}
         public decimal PrecioCostoUnitario {get; set;}
+        public decimal Subtotal {get; set;}
         public virtual Material? Material {get; set;} 
         public virtual Producto? Producto {get; set;}
         

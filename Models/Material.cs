@@ -11,5 +11,6 @@ namespace Productos.Models
         public decimal PrecioCosto {get; set;}
         public bool Eliminado {get; set;} = false;
         public virtual Rubro? Rubro {get; set;}
+        public virtual ICollection<MaterialProducto>? Productos {get; set;}
     }
 }

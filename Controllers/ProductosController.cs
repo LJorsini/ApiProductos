@@ -35,6 +35,7 @@ public class ProductosController : Controller
             {
                 ProductoId = producto.ProductoId,
                 Descripcion = producto.Descripcion,
+                CostoTotal = producto.CostoTotal,
                 Eliminado = producto.Eliminado,
             };
 

@@ -240,15 +240,10 @@ namespace Productos.Migrations
                     b.Property<decimal>("PrecioCosto")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("ProductoId")
-                        .HasColumnType("int");
-
                     b.Property<int>("RubroId")
                         .HasColumnType("int");
 
                     b.HasKey("MaterialId");
-
-                    b.HasIndex("ProductoId");
 
                     b.HasIndex("RubroId");
 
@@ -274,6 +269,9 @@ namespace Productos.Migrations
 
                     b.Property<int>("ProductoId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("MaterialProductoId");
 
@@ -380,10 +378,6 @@ namespace Productos.Migrations
 
             modelBuilder.Entity("Productos.Models.Material", b =>
                 {
-                    b.HasOne("Productos.Models.Producto", null)
-                        .WithMany("Materiales")
-                        .HasForeignKey("ProductoId");
-
                     b.HasOne("Productos.Models.Rubro", "Rubro")
                         .WithMany("Materiales")
                         .HasForeignKey("RubroId")
@@ -396,13 +390,13 @@ namespace Productos.Migrations
             modelBuilder.Entity("Productos.Models.MaterialProducto", b =>
                 {
                     b.HasOne("Productos.Models.Material", "Material")
-                        .WithMany()
+                        .WithMany("Productos")
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Productos.Models.Producto", "Producto")
-                        .WithMany()
+                        .WithMany("Materiales")
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -410,6 +404,11 @@ namespace Productos.Migrations
                     b.Navigation("Material");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("Productos.Models.Material", b =>
+                {
+                    b.Navigation("Productos");
                 });
 
             modelBuilder.Entity("Productos.Models.Producto", b =>
