@@ -24,7 +24,7 @@
           <th scope="col"></th>
           <th scope="col"></th>
           <th scope="col"></th>
-          
+          <th scope="col"></th>
         </tr>
       </thead>
       <tbody id="tbodyProductos">
@@ -35,7 +35,7 @@
 
 </div>
 
-<!-- Modal crear editar -->
+<!-- Modal crear  -->
 <div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -71,7 +71,66 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Cancelar</button>
-        <button type="button" class="btn btn-primary" onclick="CargarEditarProductos()">Guardar</button>
+        <button type="button" class="btn btn-primary" onclick="CargarProducto()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal  editar -->
+<div class="modal fade" id="modalEditarProducto" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="tituloModal">Editar producto</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" ></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body p-4">
+                <form id="addProductForm">
+
+                  <input type="" id="editarProductoId" value="0" />
+                  <input type="" id="costoProducto" value="0" />
+
+                  <div class="row">
+                    <div class="col-md-8 mb-3">
+                      <label for="editarDescripcion" class="form-label">Descripcion</label>
+                      <input type="text" class="form-control mayuscula" id="editarDescripcion"
+                        placeholder="Descripcion material">
+                      <span id="errorEditarDescripcion" class="errorCampoVacio"></span>
+                    </div>                   
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-5 mb-3">
+                      <label for="porcentaje" class="form-label">Porcentaje ganancia</label>
+                      <input type="text" inputmode="decimal" class="form-control mayuscula" id="porcentaje"
+                        placeholder="Porcentaje de ganancia">
+                      <span id="errorPorcentaje" class="errorCampoVacio"></span>
+                    </div>       
+
+                    <div class="col-md-5 mb-3">
+                      <label for="precioVenta" class="form-label">Precio de Venta</label>
+                      <input type="text" inputmode="decimal" class="form-control mayuscula" id="precioVenta"
+                        placeholder="Precio Venta">
+                      <span id="errorPrecio venta" class="errorCampoVacio"></span>
+                    </div>       
+                  </div>
+                </form>
+              </div>
+            </div>
+
+
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="EditarProducto()">Guardar</button>
       </div>
     </div>
   </div>
@@ -125,7 +184,7 @@
 
                 
 
-                <!-- <h4 id="titulComposicion"></h4> -->
+                
                 <!-- Tabla -->
                   <div class="card table-responsive">
                     <table class="table mb-0 text-nowrap ">
@@ -144,7 +203,7 @@
 
                       </tbody>
                     </table>
-  </div>
+                </div>
               </div>
             </div>
 
@@ -156,6 +215,86 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Producto Listo</button>
         <!-- <button type="button" class="btn btn-primary" onclick="CargarEditarProductos()">Guardar</button> -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal orden de produccion  -->
+<div class="modal fade" id="modalOrdenProduccion" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="tituloModal">Orden de produccion</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" ></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body p-4">
+                <form id="addProductForm">
+
+                  <input type="" id="ordenProductoId" value="0" />
+
+                  <div class="row">
+                    <div class="col-md-4 mb-3">
+                      <label for="fechaOrden" class="form-label">Fecha Orden</label>
+                      <input type="date" class="form-control mayuscula" id="fechaOrden"
+                        placeholder="Fecha de la orden">
+                      <span id="errorFecha" class="errorCampoVacio"></span>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                      <label for="cantidadProductos" class="form-label">Cantidad de productos</label>
+                      <input type="number" class="form-control mayuscula" id="cantidadProductos"
+                        placeholder="Ingrese la cantidad">
+                      <span id="errorCantidad" class="errorCampoVacio"></span>
+                    </div>
+
+                    
+                </form>
+                <div class=" col-md-4 mb-3">
+                      <label class=""></label>
+                        <button class="btn btn-primary" onclick="VerOrden()">Ver Orden</button>
+                    </div>
+                  </div>
+
+
+                <h4 id="materialOrdenTrabajo"></h4>
+                <!-- Tabla -->
+                  <div class="card table-responsive">
+                    <table class="table mb-0 text-nowrap">
+                      <thead class="table-light border-light">
+                        <tr>
+                          <th scope="col">Material</th>
+                          <th scope="col">Cantidad</th>
+                          <th scope="col">Costo Unitario</th>
+                          <th scope="col">Costo Material</th>
+                          <!-- <th scope="col">Subtotal</th>
+                          <th scope="col"></th> -->
+                          
+                          
+                        </tr>
+                      </thead>
+                      <tbody id="tbodyOrdenTrabajo">
+
+                      </tbody>
+                    </table>
+                </div>
+
+
+              </div>
+            </div>
+
+            
+          </div>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary"  data-bs-dismiss="modal" >Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="ImprimirOrden()">Imprimir Orden</button>
       </div>
     </div>
   </div>

@@ -36,6 +36,8 @@ public class ProductosController : Controller
                 ProductoId = producto.ProductoId,
                 Descripcion = producto.Descripcion,
                 CostoTotal = producto.CostoTotal,
+                PorcentajeGanancia = producto.PorcentajeGanancia,
+                PrecioVenta = producto.PrecioVenta,
                 Eliminado = producto.Eliminado,
             };
 
@@ -60,6 +62,9 @@ public class ProductosController : Controller
         {
             ProductoId = productoExiste.ProductoId,
             Descripcion = productoExiste.Descripcion,
+            CostoTotal = productoExiste.CostoTotal,
+            PorcentajeGanancia = productoExiste.PorcentajeGanancia,
+            PrecioVenta = productoExiste.PrecioVenta,
         };
         return Ok(mostrarProducto);
     }
@@ -106,6 +111,8 @@ public class ProductosController : Controller
         };
 
         productoExiste.Descripcion = producto.Descripcion;
+        productoExiste.PorcentajeGanancia = producto.PorcentajeGanancia;
+        productoExiste.PrecioVenta = producto.PrecioVenta;
 
         await _context.SaveChangesAsync();
         

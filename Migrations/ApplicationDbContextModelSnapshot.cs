@@ -300,6 +300,12 @@ namespace Productos.Migrations
                     b.Property<bool>("Eliminado")
                         .HasColumnType("bit");
 
+                    b.Property<decimal>("PorcentajeGanancia")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("PrecioVenta")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("ProductoId");
 
                     b.ToTable("Productos");

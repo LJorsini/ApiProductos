@@ -49,6 +49,9 @@ async function TraerProductos ()
                 <td>
                     <button class="btn btn-primary" onclick="AbrirModalComposicion(${producto.productoId})">Composicion</button>
                 </td>
+                <td>
+                    <button class="btn btn-primary" onclick="AbrirModalOrden(${producto.productoId})">Orden produccion</button>
+                </td>
             `
 
             tbodyProductos.appendChild(tr);
@@ -62,7 +65,7 @@ async function TraerProductos ()
 
 
 
-function CargarEditarProductos() 
+/* function CargarEditarProductos() 
 {
    
     let id = document.getElementById("productoId").value;
@@ -74,7 +77,7 @@ function CargarEditarProductos()
     } else {
         EditarProducto(id);
     }
-}
+} */
 
 async function CargarProducto()
 {
@@ -146,19 +149,23 @@ async function CargarProducto()
     console.log("Funciona")
 }
 
-async function EditarProducto ()
+async function EditarProducto()
 {
-    document.getElementById("errorDescripcion").innerHTML = "";
+    document.getElementById("errorEditarDescripcion").innerHTML = "";
 
 
-    let productoId = document.getElementById("productoId").value;
-    let descripcion = document.getElementById("descripcion").value.trim();
+    let editarProductoId = document.getElementById("editarProductoId").value;
+    let costoProducto = document.getElementById("costoProducto").value;
+    let editarDescripcion = document.getElementById("editarDescripcion").value.trim();
+    let porcentaje = document.getElementById("porcentaje").value;
+    let precioventa = document.getElementById("precioVenta").value.trim();
+
 
     let campovacio = true;
 
-    if(!descripcion)
+    if(!editarDescripcion)
     {
-        document.getElementById("errorDescripcion").innerHTML = "Falta la descripcion";
+        document.getElementById("errorEditarDescripcion").innerHTML = "Falta la descripcion";
         campovacio = false
     }
 
@@ -167,13 +174,17 @@ async function EditarProducto ()
         return
     }
 
+
     const producto = {
-        ProductoId: productoId,
-        Descripcion: descripcion,
+        /* ProductoId: editarProductoId, */
+        Descripcion: editarDescripcion,
+        PorcentajeGanancia: porcentaje,
+        PrecioVenta: precioventa,
+        
     };
 
     const result = await Swal.fire({
-                   title: "¿Desea editar el producto?",
+                   title: `"¿Desea editar el producto?" ${editarProductoId}` ,
                    showCancelButton: true,
                    confirmButtonText: "CREAR",
         });
@@ -184,7 +195,7 @@ async function EditarProducto ()
     }
 
     try {
-        const respuesta = await fetch(`${linkApi}/productos/${productoId}`, {
+        const respuesta = await fetch(`${linkApi}/productos/${editarProductoId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify(producto),
@@ -215,7 +226,7 @@ async function EditarProducto ()
 
 async function AbrirModalEditar(productoId)
 {
-    $("#modalProducto").modal("show");
+    $("#modalEditarProducto").modal("show");
 
     try {
         const respuesta = await fetch(`${linkApi}/productos/${productoId}`,{
@@ -236,12 +247,17 @@ async function AbrirModalEditar(productoId)
 
         const producto = await respuesta.json();
 
-        document.getElementById("productoId").value = producto.productoId;
-        document.getElementById("descripcion").value = producto.descripcion;
+        document.getElementById("editarProductoId").value = producto.productoId;
+        document.getElementById("costoProducto").value = producto.costoTotal;
+        document.getElementById("editarDescripcion").value = producto.descripcion;
+        document.getElementById("porcentaje").value = producto.porcentajeGanancia;
+        document.getElementById("precioVenta").value = producto.precioVenta;
 
         console.log(producto);
+
     } catch (error) {
-        Swal.fire("Error", "No se pudo crear el producto", "error");
+        console.log(error);
+        Swal.fire("Error", "No se pudo traer el producto", "error");
     }
 }
 
@@ -481,6 +497,93 @@ async function EliminarMaterial(materialProductoId, productoId) {
 
 }
 
+async function AbrirModalOrden(productoId)
+{
+    $("#modalOrdenProduccion").modal("show");
+
+    let ordenProductoId = document.getElementById("ordenProductoId").value = productoId;
+    
+
+    console.log(ordenProductoId)
+}
+
+async function VerOrden(productoId)
+{
+    
+    let productoOrdenId = document.getElementById("ordenProductoId").value;
+    let fecha = document.getElementById("fechaOrden").value;
+    let cantidadProducto = document.getElementById("cantidadProductos").value;
+
+    let fechaFormateada = new Date (fecha).toLocaleDateString("es-AR");
+    
+    try {
+        const respuesta = await fetch(`${linkApi}/composicion/${productoOrdenId}`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json"},
+    });
+
+    if(!respuesta.ok)
+        {
+        const mensaje = await respuesta.text();
+            Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: mensaje || "No se pudo obtener la composicion",
+            });
+            console.log(mensaje)
+        return;
+        };
+    
+    const composicion = await respuesta.json();
+
+    let tituloOrdenDeTrabajo = document.getElementById("materialOrdenTrabajo") ;
+    tituloOrdenDeTrabajo.innerHTML = "";
+
+    tituloOrdenDeTrabajo.innerHTML = `${composicion.nombreProducto} -- Cantidad: ${cantidadProducto} -- Fecha: ${fechaFormateada}`;
+
+    const tbodyOrdenTrabajo = document.getElementById("tbodyOrdenTrabajo");
+    tbodyOrdenTrabajo.innerHTML = "";
+    
+    let totalMateriales = 0
+    composicion.materiales.forEach(material => { 
+
+        const cantidad = material.cantidad * cantidadProducto;
+        const subtotal = material.subtotal * cantidadProducto;
+
+        totalMateriales += subtotal;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+                <td>${material.nombreMaterial}</td>
+                <td>${cantidad}</td>
+                <td>${material.precioCostoUnitario}</td>
+
+                <td>${subtotal}</td>
+        `
+
+        tbodyOrdenTrabajo.appendChild(tr)
+    });
+
+    const trTotal = document.createElement("tr");
+
+    trTotal.innerHTML = `
+    <td colspan="3" class="text-end fw-bold">TOTAL MATERIALES:</td>
+    <td class="fw-bold">${totalMateriales.toFixed(2)}</td>
+`;
+
+tbodyOrdenTrabajo.appendChild(trTotal);
+    console.log(composicion);
+
+
+
+    LimpiarCamposModalOrden();
+
+
+    } catch (error) {
+        
+    }
+    
+}
+
 
 
 function LimpiarModal ()
@@ -496,6 +599,14 @@ function LimpiarCamposModalComposicion()
     document.getElementById("selectMaterial").value = "";
     document.getElementById("cantidad").value = 0;
 }
+
+function LimpiarCamposModalOrden()
+{
+    document.getElementById("fechaOrden").value = "";
+    document.getElementById("cantidadProductos").value = 0;
+}
+
+
 
 function LimpiarModalComposicion ()
 {
@@ -519,5 +630,192 @@ document.querySelectorAll(".mayuscula").forEach(input => {
         this.value = this.value.toUpperCase();
     });
 });
+
+{
+    const inputPorcentaje = document.getElementById("porcentaje");
+    const inputPrecioVenta = document.getElementById("precioVenta");
+    const inputCosto = document.getElementById("costoProducto");
+
+    const aNumero = (txt) => parseFloat(String(txt).replace(",", ".")) || 0;
+
+    inputPorcentaje.addEventListener("input", () => {
+        const costo = aNumero(inputCosto.value);
+        const pct = aNumero(inputPorcentaje.value);
+        inputPrecioVenta.value = (costo * (1 + pct / 100)).toFixed(2);
+    });
+
+    inputPrecioVenta.addEventListener("input", () => {
+        const costo = aNumero(inputCosto.value);
+        const pv = aNumero(inputPrecioVenta.value);
+        inputPorcentaje.value = costo > 0
+            ? (((pv - costo) / costo) * 100).toFixed(2)
+            : 0;
+    });
+}
+
+
+
+
+/* IMPRIMIR ORDEN DE TRABAJO */
+
+function ImprimirOrden() {
+
+    const titulo = document.getElementById("materialOrdenTrabajo").innerText;
+    const tabla = document.querySelector("#tbodyOrdenTrabajo").parentElement.outerHTML;
+
+    const ventana = window.open("", "_blank");
+
+    ventana.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <title>Orden de Trabajo</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    margin: 40px;
+                    color: #222;
+                }
+
+                .encabezado {
+                    display: flex;
+                    justify-content: space-between;
+                    border-bottom: 2px solid #222;
+                    padding-bottom: 15px;
+                }
+
+                .empresa h2 {
+                    margin: 0;
+                }
+
+                .orden {
+                    text-align: right;
+                }
+
+                .titulo {
+                    text-align: center;
+                    margin: 30px 0;
+                }
+
+                .datos {
+                    margin-bottom: 25px;
+                    line-height: 1.8;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 15px;
+                }
+
+                th, td {
+                    border: 1px solid #999;
+                    padding: 10px;
+                }
+
+                th {
+                    background-color: #eee;
+                }
+
+                tbody tr:last-child {
+                    font-weight: bold;
+                    background-color: #eee;
+                }
+
+                .observaciones {
+                    margin-top: 40px;
+                }
+
+                .firmas {
+                    display: flex;
+                    justify-content: space-around;
+                    margin-top: 90px;
+                    text-align: center;
+                }
+
+                .firma {
+                    width: 220px;
+                    border-top: 1px solid #222;
+                    padding-top: 10px;
+                }
+
+                @media print {
+                    body {
+                        margin: 20mm;
+                    }
+
+                    * {
+                        print-color-adjust: exact;
+                        -webkit-print-color-adjust: exact;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <div class="encabezado">
+
+                <div class="empresa">
+                    <h2>MI EMPRESA</h2>
+                    <p>Orden de producción</p>
+                </div>
+
+                <div class="orden">
+                    <h2>ORDEN DE TRABAJO</h2>
+                    <p>Fecha de emisión: ${new Date().toLocaleDateString("es-AR")}</p>
+                </div>
+
+            </div>
+
+            <div class="titulo">
+                <h2>Detalle de fabricación</h2>
+            </div>
+
+            <div class="datos">
+                <strong>Producto y planificación:</strong>
+                <p>${titulo}</p>
+            </div>
+
+            <h3>Materiales necesarios</h3>
+
+            ${tabla}
+
+            <div class="observaciones">
+                <h3>Observaciones:</h3>
+                <br><br>
+                ______________________________________________
+            </div>
+
+            <div class="firmas">
+
+                <div class="firma">
+                    Responsable de producción
+                </div>
+
+                <div class="firma">
+                    Autorización
+                </div>
+
+            </div>
+
+        </body>
+        </html>
+    `);
+
+    ventana.document.close();
+
+    ventana.onload = function() {
+        ventana.print();
+    };
+}
+
+
+
+
+
+/*  */
 
 TraerProductos ()
