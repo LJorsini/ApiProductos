@@ -44,7 +44,7 @@ async function TraerProductos ()
                     <button class="btn btn-primary" onclick="AbrirModalEditar(${producto.productoId})">Editar</button>   
                 </td>
                 <td>
-                    <button class="btn btn-primary" onclick="DeshabilitarProducto(${producto.productoId})">Deshabilitar</button>
+                    <button class="btn btn-primary" onclick="EliminarProducto(${producto.productoId})">Deshabilitar</button>
                 </td>
                 <td>
                     <button class="btn btn-primary" onclick="AbrirModalComposicion(${producto.productoId})">Composicion</button>
@@ -509,10 +509,34 @@ async function AbrirModalOrden(productoId)
 
 async function VerOrden(productoId)
 {
-    
+    document.getElementById("errorFecha").innerHTML = "";
+    document.getElementById("errorCantidadAProducir").innerHTML = "";
+
+
     let productoOrdenId = document.getElementById("ordenProductoId").value;
     let fecha = document.getElementById("fechaOrden").value;
     let cantidadProducto = document.getElementById("cantidadProductos").value;
+
+    var campovacio = true;
+
+    if(!fecha)
+    {
+        document.getElementById("errorFecha").innerHTML = "Debe ingresar una fecha";
+        campovacio = false
+    }
+
+    if(cantidadProducto < 0 || cantidadProducto == 0)
+    {
+        document.getElementById("errorCantidadAProducir").innerHTML = "LA cantidad debe ser mayor a cero";
+        campovacio = false
+    }
+
+    if(campovacio == false)
+    {
+        return
+    }
+
+
 
     let fechaFormateada = new Date (fecha).toLocaleDateString("es-AR");
     
@@ -556,7 +580,6 @@ async function VerOrden(productoId)
                 <td>${material.nombreMaterial}</td>
                 <td>${cantidad}</td>
                 <td>${material.precioCostoUnitario}</td>
-
                 <td>${subtotal}</td>
         `
 
@@ -575,15 +598,56 @@ tbodyOrdenTrabajo.appendChild(trTotal);
 
 
 
-    LimpiarCamposModalOrden();
+    
 
 
     } catch (error) {
-        
+        console.error(error);
+        Swal.fire({
+        icon: "error",
+        title: "Error de conexión",
+        text: "No se pudo conectar con la API",
+    });
     }
     
 }
 
+async function EliminarProducto(productoId)
+{
+    const result = await Swal.fire({
+                   title: "¿Desea eliminar el producto?",
+                   showCancelButton: true,
+                   confirmButtonText: "ELIMINAR",
+        });
+
+    if(!result.isConfirmed)
+    {
+        return;
+    }
+
+    try {
+
+        let respuesta = await fetch(`${linkApi}/productos/${productoId}`, {
+            method: "DELETE",
+            headers: {"Content-Type": "application/json",}
+        });
+
+    if(!respuesta.ok)
+        {
+            const mensaje = await respuesta.text(); 
+            Swal.fire({
+             icon: "error",
+             title: "Oops...",
+             text: mensaje || "Error al eliminar el producto",
+             });
+             return;
+        };
+
+        
+    } catch (error) {
+        
+    }
+}
 
 
 function LimpiarModal ()
@@ -614,6 +678,14 @@ function LimpiarModalComposicion ()
     document.getElementById("selectMaterial").value = "";
     document.getElementById("cantidad").value = 0;
 }
+
+function LimpiarModalOrden(){
+    document.getElementById("fechaOrden").value = "";
+    document.getElementById("cantidadProductos").value = 0;
+    document.getElementById("tbodyOrdenTrabajo").innerHTML = "";
+    document.getElementById("materialOrdenTrabajo").innerHTML = "";
+
+}
 //Limpiar modal
 document.getElementById("modalProducto").addEventListener("hidden.bs.modal", function () {
     LimpiarModal();
@@ -623,6 +695,12 @@ document.getElementById("modalProducto").addEventListener("hidden.bs.modal", fun
 document.getElementById("modalComposicion").addEventListener("hidden.bs.modal", function () {
     LimpiarModalComposicion();
 });
+
+//Limpiar modal orden
+document.getElementById("modalOrdenProduccion").addEventListener("hidden.bs.modal", function () {
+    LimpiarModalOrden();
+});
+
 
 //Hacer todos los imput en mayuscula
 document.querySelectorAll(".mayuscula").forEach(input => {

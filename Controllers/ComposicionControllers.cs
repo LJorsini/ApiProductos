@@ -110,6 +110,7 @@ public class ComposicionController : Controller
         }; 
 
         var costoMaterialAgregado = material.PrecioCosto * composicion.Cantidad;
+        
         producto.CostoTotal += costoMaterialAgregado;
 
         _context.Add(nuevoMaterial);

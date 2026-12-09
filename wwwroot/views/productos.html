@@ -63,10 +63,7 @@
                 </form>
               </div>
             </div>
-
-
           </div>
-
         </div>
       </div>
       <div class="modal-footer">
@@ -122,10 +119,7 @@
                 </form>
               </div>
             </div>
-
-
           </div>
-
         </div>
       </div>
       <div class="modal-footer">
@@ -166,19 +160,17 @@
 
                     <div class=" col-md-4 mb-3">
                       <label for="cantidad" class="form-label">Cantidad</label>
-                        <input type="number" class="form-control mayuscula" id="cantidad"
+                        <input type="number" min="1" step="1" class="form-control mayuscula" id="cantidad"
                         placeholder="Cantidad">
                         <span id="errorCantidad" class="errorCampoVacio"></span>
                     </div>
 
                     <div class=" col-md-4 mb-3">
                       <label class="">Agregar</label>
-                        <button class="btn btn-primary" onclick="AgregarMaterial()">Agregar Material</button>
+                        <button class="btn btn-primary" type="button" onclick="AgregarMaterial()">Agregar Material</button>
                     </div>
+                  </div>  
 
-                    
-                    
-                  </div>              
                   </div>
                 </form>
 
@@ -194,9 +186,7 @@
                           <th scope="col">Cantidad</th>
                           <th scope="col">Precio costo unitario</th>
                           <th scope="col">Subtotal</th>
-                          <th scope="col"></th>
-                          
-                          
+                          <th scope="col"></th>                                                   
                         </tr>
                       </thead>
                       <tbody id="tbodyComposicion">
@@ -206,10 +196,7 @@
                 </div>
               </div>
             </div>
-
-
           </div>
-
         </div>
       </div>
       <div class="modal-footer">
@@ -247,18 +234,16 @@
                     
                     <div class="col-md-4 mb-3">
                       <label for="cantidadProductos" class="form-label">Cantidad de productos</label>
-                      <input type="number" class="form-control mayuscula" id="cantidadProductos"
+                      <input type="number" min="1" step="1" class="form-control mayuscula" id="cantidadProductos"
                         placeholder="Ingrese la cantidad">
-                      <span id="errorCantidad" class="errorCampoVacio"></span>
-                    </div>
-
-                    
+                      <span id="errorCantidadAProducir" class="errorCampoVacio"></span>
+                    </div>                    
                 </form>
                 <div class=" col-md-4 mb-3">
-                      <label class=""></label>
-                        <button class="btn btn-primary" onclick="VerOrden()">Ver Orden</button>
+                        <label class=""></label>
+                        <button type="button" class="btn btn-primary" onclick="VerOrden()">Ver Orden</button>
                     </div>
-                  </div>
+                </div>
 
 
                 <h4 id="materialOrdenTrabajo"></h4>
@@ -272,9 +257,7 @@
                           <th scope="col">Costo Unitario</th>
                           <th scope="col">Costo Material</th>
                           <!-- <th scope="col">Subtotal</th>
-                          <th scope="col"></th> -->
-                          
-                          
+                          <th scope="col"></th> -->                                                    
                         </tr>
                       </thead>
                       <tbody id="tbodyOrdenTrabajo">
@@ -282,14 +265,9 @@
                       </tbody>
                     </table>
                 </div>
-
-
               </div>
-            </div>
-
-            
+            </div>            
           </div>
-
         </div>
       </div>
       <div class="modal-footer">

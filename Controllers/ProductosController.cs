@@ -26,6 +26,7 @@ public class ProductosController : Controller
         List<VistaProductos> vistaProductos = new List<VistaProductos>();
 
         var productos = await _context.Productos
+                        .Where(p => p.Eliminado == false)
                         .OrderByDescending(n => n.Descripcion)
                         .ToListAsync();
 
@@ -116,6 +117,31 @@ public class ProductosController : Controller
 
         await _context.SaveChangesAsync();
         
+        return Ok();
+    }
+
+    [HttpDelete("{id}")]
+
+    public async Task<ActionResult> DeleteProducto(int id)
+    {
+
+        var productoExiste = await _context.Productos
+                             .FirstOrDefaultAsync(p => p.ProductoId == id);
+
+        if(productoExiste == null)
+        {
+            return NotFound("El producto no existe");
+        }
+
+        var productoComposicion = await _context.MaterialesProductos
+                                  .Where(m => m.ProductoId == id)
+                                  .ToListAsync();
+
+        _context.MaterialesProductos.RemoveRange(productoComposicion);
+        productoExiste.Eliminado = true;
+
+
+        await _context.SaveChangesAsync();
         return Ok();
     }
 }

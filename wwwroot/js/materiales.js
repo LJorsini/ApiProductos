@@ -94,7 +94,7 @@ async function TraerMateriales()
                     <button class="btn btn-primary" onclick="AbrirModalEditar(${material.materialId})">Editar</button>   
                 </td>
                 <td>
-                    <button class="btn btn-primary" onclick="DeshabilitarMaterial(${material.materialId})">Deshabilitar</button>
+                    <button class="btn btn-primary" onclick="EliminarMaterial(${material.materialId})">ELIMINAR</button>
                 </td>
             `
             tbodyMateriales.appendChild(tr);
@@ -347,6 +347,8 @@ async function EditarMaterial() {
              return;
         };
 
+        await Swal.fire("!Material Editado!", "", "success")
+
         TraerMateriales();
 
 
@@ -354,6 +356,46 @@ async function EditarMaterial() {
         Swal.fire("Error", "No se pudo crear el material", "error");
     }
 
+}
+
+async function EliminarMaterial(materialId)
+{
+
+    
+    const result = await Swal.fire({
+                   title: "¿Desea eliminar el material?",
+                   showCancelButton: true,
+                   confirmButtonText: "ELIMINAR",
+        });
+
+    if(!result.isConfirmed)
+    {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${linkApi}/materiales/${materialId}`, {
+            method: "DELETE",
+            headers: {"Content-Type": "application/json",},
+        });
+
+        if(!respuesta.ok)
+        {
+            const mensaje = await respuesta.text(); 
+            Swal.fire({
+             icon: "error",
+             title: "Oops...",
+             text: mensaje || "Error al eliminar el material",
+             });
+             return;
+        };
+
+        TraerMateriales();
+
+        
+    } catch (error) {
+        Swal.fire("Error", "No se pudo eliminar el material", "error");
+    }
 }
 
 

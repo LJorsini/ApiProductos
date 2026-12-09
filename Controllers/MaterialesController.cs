@@ -25,6 +25,7 @@ public class MaterialesController : Controller
 
         var materiales = await _context.Materiales
                                .Include(r => r.Rubro)
+                               .Where(m => m.Eliminado == false)
                                .OrderBy(m => m.Descripcion)
                                .ToListAsync();
 
@@ -103,7 +104,8 @@ public class MaterialesController : Controller
     public async Task<ActionResult> EditarRubro(int id, Material material)
     {
 
-        var materiaExiste = await _context.Materiales.FirstOrDefaultAsync(i => i.MaterialId == id);
+        var materiaExiste = await _context.Materiales
+                            .FirstOrDefaultAsync(i => i.MaterialId == id);
 
         if(materiaExiste == null)
         {
@@ -114,7 +116,61 @@ public class MaterialesController : Controller
         materiaExiste.RubroId = material.RubroId;
         materiaExiste.PrecioCosto = material.PrecioCosto;
 
+        var composiciones = await _context.MaterialesProductos
+                            .Where(m => m.MaterialId == id)
+                            .ToListAsync();
+
+        foreach (var mp in composiciones)
+        {
+            mp.PrecioCostoUnitario = materiaExiste.PrecioCosto;
+            mp.Subtotal = mp.Cantidad * mp.PrecioCostoUnitario;
+        }
+
+        // Recalcular los productos afectados
+        var productoIds = composiciones.Select(mp => mp.ProductoId).Distinct().ToList();
+
+        var productos = await _context.Productos
+            .Include(p => p.Materiales)
+            .Where(p => productoIds.Contains(p.ProductoId))
+            .ToListAsync();
+
+        foreach (var p in productos)
+        {
+            p.CostoTotal = p.Materiales.Sum(mp => mp.Subtotal);
+            p.PrecioVenta = p.CostoTotal * (1 + p.PorcentajeGanancia / 100);
+        }
+
         await _context.SaveChangesAsync();
+        return Ok();
+
+    }
+
+
+
+    [HttpDelete("{id}")]
+
+    public async Task<ActionResult> DeleteMAterial(int id)
+    {
+        var material = await _context.Materiales
+                       .FirstOrDefaultAsync(m => m.MaterialId == id);
+
+        if(material == null)
+        {
+            return BadRequest("El material no existe");
+        };
+
+        var materialExisteEnProducto = await _context.MaterialesProductos
+                                       .AnyAsync(m => m.MaterialId == id);
+
+        if(materialExisteEnProducto)
+        {
+            return BadRequest("El material existe en una composicion actual");
+        }
+
+        material.Eliminado = true;
+        await _context.SaveChangesAsync();
+
+
         return Ok();
     }
 }
