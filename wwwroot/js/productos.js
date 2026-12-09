@@ -44,7 +44,7 @@ async function TraerProductos ()
                     <button class="btn btn-primary" onclick="AbrirModalEditar(${producto.productoId})">Editar</button>   
                 </td>
                 <td>
-                    <button class="btn btn-primary" onclick="EliminarProducto(${producto.productoId})">Deshabilitar</button>
+                    <button class="btn btn-primary" onclick="EliminarProducto(${producto.productoId})">Eliminar</button>
                 </td>
                 <td>
                     <button class="btn btn-primary" onclick="AbrirModalComposicion(${producto.productoId})">Composicion</button>
@@ -643,9 +643,16 @@ async function EliminarProducto(productoId)
              return;
         };
 
+    TraerProductos ();
+
         
     } catch (error) {
         
+        Swal.fire({
+        icon: "error",
+        title: "Error de conexión",
+        text: "No se pudo eliminar el producto con la API",
+    });
     }
 }
 
